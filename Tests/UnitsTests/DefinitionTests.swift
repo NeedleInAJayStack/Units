@@ -17,14 +17,15 @@ class DefinitionTests: XCTestCase {
         // Base unit: mole
         XCTAssertEqual(Measurement("1mol"), 1.measured(in: .mole))
         try XCTAssertEqual(Measurement("1mmol"), 0.001.measured(in: .mole).convert(to: .millimole))
-        try XCTAssertEqual(Measurement("1particle"), 6.02214076e-23.measured(in: .mole).convert(to: .particle))
+        try XCTAssertEqual(Measurement("1particle"), (1 / 6.02214076e23).measured(in: .mole).convert(to: .particle))
     }
 
     func testAngle() throws {
         // Base unit: radian
         XCTAssertEqual(Measurement("1rad"), 1.measured(in: .radian))
-        try XCTAssertEqual(Measurement("1°"), (180 / Double.pi).measured(in: .radian).convert(to: .degree))
+        try XCTAssertEqual(Measurement("1°"), (Double.pi / 180).measured(in: .radian).convert(to: .degree))
         try XCTAssertEqual(Measurement("1rev"), (2 * Double.pi).measured(in: .radian).convert(to: .revolution))
+        try XCTAssertEqual(180.measured(in: .degree).convert(to: .radian).value, Double.pi, accuracy: 1e-12)
     }
 
     func testArea() throws {
@@ -225,7 +226,7 @@ class DefinitionTests: XCTestCase {
         try XCTAssertEqual(Measurement("1GW"), 1e9.measured(in: .watt).convert(to: .gigawatt))
         try XCTAssertEqual(Measurement("1TW"), 1e12.measured(in: .watt).convert(to: .terawatt))
         try XCTAssertEqual(Measurement("1hp"), 745.6998715822702.measured(in: .watt).convert(to: .horsepower))
-        try XCTAssertEqual(Measurement("1TR"), 3500.measured(in: .watt).convert(to: .tonRefrigeration))
+        try XCTAssertEqual(Measurement("1TR"), 3516.853.measured(in: .watt).convert(to: .tonRefrigeration))
     }
 
     func testPressure() throws {
@@ -237,7 +238,7 @@ class DefinitionTests: XCTestCase {
         try XCTAssertEqual(Measurement("1GPa"), 1e9.measured(in: .pascal).convert(to: .gigapascal))
         try XCTAssertEqual(Measurement("1bar"), 100_000.measured(in: .pascal).convert(to: .bar))
         try XCTAssertEqual(Measurement("1mbar"), 100.measured(in: .pascal).convert(to: .millibar))
-        try XCTAssertEqual(Measurement("1atm"), 101_317.1.measured(in: .pascal).convert(to: .atmosphere))
+        try XCTAssertEqual(Measurement("1atm"), 101_325.measured(in: .pascal).convert(to: .atmosphere))
         try XCTAssertEqual(Measurement("1mmhg"), 133.322387415.measured(in: .pascal).convert(to: .millimeterOfMercury))
         try XCTAssertEqual(Measurement("1cmhg"), 1333.22387415.measured(in: .pascal).convert(to: .centimeterOfMercury))
         try XCTAssertEqual(Measurement("1inhg"), 3386.389.measured(in: .pascal).convert(to: .inchOfMercury))

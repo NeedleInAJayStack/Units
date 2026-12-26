@@ -37,7 +37,7 @@ enum DefaultUnits {
         name: "particle",
         symbol: "particle",
         dimension: [.amount: 1],
-        coefficient: 6.02214076e-23
+        coefficient: 1 / 6.02214076e23
     )
 
     // MARK: Angle
@@ -53,7 +53,7 @@ enum DefaultUnits {
         name: "degree",
         symbol: "°",
         dimension: [.angle: 1],
-        coefficient: 180 / Double.pi
+        coefficient: Double.pi / 180
     )
     static let revolution = try! DefinedUnit(
         name: "revolution",
@@ -900,7 +900,7 @@ enum DefaultUnits {
         name: "tonRefrigeration",
         symbol: "TR",
         dimension: [.mass: 1, .length: 2, .time: -3],
-        coefficient: 3500
+        coefficient: 3516.853
     )
 
     // MARK: Pressure
@@ -952,7 +952,7 @@ enum DefaultUnits {
         name: "atmosphere",
         symbol: "atm",
         dimension: [.mass: 1, .length: -1, .time: -2],
-        coefficient: 101_317.1
+        coefficient: 101_325
     )
     static let millimeterOfMercury = try! DefinedUnit(
         name: "millimeterOfMercury",
