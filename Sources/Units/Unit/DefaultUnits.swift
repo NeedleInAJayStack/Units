@@ -1247,7 +1247,7 @@ enum DefaultUnits {
         name: "imperialCup",
         symbol: "icup",
         dimension: [.length: 3],
-        coefficient: 197.15686375e-6
+        coefficient: 284.130625e-6
     )
     static let imperialPint = try! DefinedUnit(
         name: "imperialPint",

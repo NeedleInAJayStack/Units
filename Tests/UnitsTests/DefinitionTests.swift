@@ -310,7 +310,7 @@ class DefinitionTests: XCTestCase {
         try XCTAssertEqual(Measurement("1bu"), 0.035239070167.measured(in: .meter * .meter * .meter).convert(to: .bushel))
 
         try XCTAssertEqual(Measurement("1ifl_oz"), 28.4130625e-6.measured(in: .meter * .meter * .meter).convert(to: .imperialFluidOunce))
-        try XCTAssertEqual(Measurement("1icup"), 197.15686375e-6.measured(in: .meter * .meter * .meter).convert(to: .imperialCup))
+        try XCTAssertEqual(Measurement("1icup"), 284.130625e-6.measured(in: .meter * .meter * .meter).convert(to: .imperialCup))
         try XCTAssertEqual(Measurement("1ipt"), 568.26125e-6.measured(in: .meter * .meter * .meter).convert(to: .imperialPint))
         try XCTAssertEqual(Measurement("1iqt"), 1.1365225e-3.measured(in: .meter * .meter * .meter).convert(to: .imperialQuart))
         try XCTAssertEqual(Measurement("1igal"), 0.00454609.measured(in: .meter * .meter * .meter).convert(to: .imperialGallon))
