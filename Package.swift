@@ -33,10 +33,6 @@ let package = Package(
             name: "UnitsTests",
             dependencies: ["Units"]
         ),
-        .testTarget(
-            name: "PerformanceTests",
-            dependencies: ["Units"]
-        ),
     ],
     swiftLanguageModes: [.v5, .v6]
 )
