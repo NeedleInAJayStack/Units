@@ -1,5 +1,5 @@
+import Testing
 import Units
-import XCTest
 
 /// A user-defined dimension, declared outside the package. This is the capability
 /// that `Quantity` being `RawRepresentable` (rather than a closed enum) enables.
@@ -7,35 +7,35 @@ private extension Quantity {
     static let money = Quantity(rawValue: "Money")
 }
 
-class QuantityTests: XCTestCase {
+@Suite struct QuantityTests {
     /// Built-in quantities keep their stable string raw values.
-    func testBuiltInRawValues() {
-        XCTAssertEqual(Quantity.length.rawValue, "Length")
-        XCTAssertEqual(Quantity.time.rawValue, "Time")
-        XCTAssertEqual(Quantity(rawValue: "Mass"), .mass)
+    @Test func builtInRawValues() {
+        #expect(Quantity.length.rawValue == "Length")
+        #expect(Quantity.time.rawValue == "Time")
+        #expect(Quantity(rawValue: "Mass") == .mass)
     }
 
     /// Interpolating a Quantity yields its raw value, matching the former enum behavior.
-    func testDescription() {
-        XCTAssertEqual(Quantity.length.description, "Length")
-        XCTAssertEqual("\(Quantity.money)", "Money")
+    @Test func description() {
+        #expect(Quantity.length.description == "Length")
+        #expect("\(Quantity.money)" == "Money")
     }
 
     /// A custom dimension is distinct from every built-in one and equal to itself.
-    func testCustomQuantityIdentity() {
-        XCTAssertEqual(Quantity.money, Quantity(rawValue: "Money"))
-        XCTAssertNotEqual(Quantity.money, .length)
-        XCTAssertNotEqual(Quantity.money, .amount)
+    @Test func customQuantityIdentity() {
+        #expect(Quantity.money == Quantity(rawValue: "Money"))
+        #expect(Quantity.money != .length)
+        #expect(Quantity.money != .amount)
 
         // Usable as a dictionary key alongside built-ins.
         let dimension: [Quantity: Int] = [.money: 1, .length: -3]
-        XCTAssertEqual(dimension[.money], 1)
-        XCTAssertEqual(dimension[.length], -3)
+        #expect(dimension[.money] == 1)
+        #expect(dimension[.length] == -3)
     }
 
     /// A unit on a custom dimension participates in dimensional arithmetic:
     /// a rate of `$/m^3` multiplied by a volume in `m^3` cancels to pure `$`.
-    func testCustomDimensionCancelsInArithmetic() throws {
+    @Test func customDimensionCancelsInArithmetic() throws {
         let registry = try RegistryBuilder().addUnit(
             name: "dollar",
             symbol: "$",
@@ -49,14 +49,14 @@ class QuantityTests: XCTestCase {
         let volume = Measurement(value: 24, unit: cubicMeter) // 24 m^3
         let cost = rate * volume
 
-        XCTAssertEqual(cost.value, 4320, accuracy: 1e-9)
+        #expect(abs(cost.value - 4320) <= 1e-9)
         // The volume cancels, leaving a pure money dimension.
-        XCTAssertEqual(cost.unit.dimension, [.money: 1])
-        XCTAssertTrue(cost.isDimensionallyEquivalent(to: Measurement(value: 1, unit: dollar)))
+        #expect(cost.unit.dimension == [.money: 1])
+        #expect(cost.isDimensionallyEquivalent(to: Measurement(value: 1, unit: dollar)))
     }
 
     /// A custom dimension surfaces in the human-readable dimension description.
-    func testCustomDimensionDescription() throws {
+    @Test func customDimensionDescription() throws {
         let registry = try RegistryBuilder().addUnit(
             name: "dollar",
             symbol: "$",
@@ -64,6 +64,6 @@ class QuantityTests: XCTestCase {
         ).registry()
 
         let dollar = try Unit(fromSymbol: "$", registry: registry)
-        XCTAssertEqual(dollar.dimensionDescription(), "Money")
+        #expect(dollar.dimensionDescription() == "Money")
     }
 }

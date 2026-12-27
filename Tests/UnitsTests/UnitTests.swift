@@ -1,324 +1,325 @@
+import Foundation
+import Testing
 @testable import Units
-import XCTest
 
-final class UnitTests: XCTestCase {
-    func testEqual() throws {
-        XCTAssertEqual(Unit.meter, Unit.meter)
-        XCTAssertNotEqual(Unit.meter, Unit.foot)
-        XCTAssertEqual(Unit.meter * Unit.second / Unit.second, Unit.meter)
-        XCTAssertNotEqual(Unit.newton, Unit.kilogram * Unit.meter / Unit.second.pow(2))
+@Suite struct UnitTests {
+    @Test func equal() {
+        #expect(Unit.meter == Unit.meter)
+        #expect(Unit.meter != Unit.foot)
+        #expect(Unit.meter * Unit.second / Unit.second == Unit.meter)
+        #expect(Unit.newton != Unit.kilogram * Unit.meter / Unit.second.pow(2))
     }
 
-    func testIsDimensionallyEquivalent() throws {
-        XCTAssertTrue(
+    @Test func isDimensionallyEquivalent() {
+        #expect(
             Unit.meter.isDimensionallyEquivalent(to: .meter)
         )
-        XCTAssertTrue(
+        #expect(
             Unit.meter.isDimensionallyEquivalent(to: .foot)
         )
-        XCTAssertFalse(
-            Unit.meter.pow(2).isDimensionallyEquivalent(to: .foot)
+        #expect(
+            !Unit.meter.pow(2).isDimensionallyEquivalent(to: .foot)
         )
-        XCTAssertTrue(
+        #expect(
             Unit.meter.pow(2).isDimensionallyEquivalent(to: .foot.pow(2))
         )
-        XCTAssertTrue(
+        #expect(
             (Unit.meter / Unit.second).isDimensionallyEquivalent(to: Unit.foot / Unit.second)
         )
-        XCTAssertTrue(
-            (Unit.newton).isDimensionallyEquivalent(to: Unit.kilogram * Unit.meter / Unit.second.pow(2))
+        #expect(
+            Unit.newton.isDimensionallyEquivalent(to: Unit.kilogram * Unit.meter / Unit.second.pow(2))
         )
     }
 
-    func testMultiply() throws {
-        XCTAssertEqual(
-            Unit.meter * Unit.meter,
+    @Test func multiply() {
+        #expect(
+            Unit.meter * Unit.meter ==
             Unit.meter.pow(2)
         )
 
         // Test that cancelling units give nil
-        XCTAssertEqual(
-            Unit.meter.pow(-1) * Unit.meter,
+        #expect(
+            Unit.meter.pow(-1) * Unit.meter ==
             .none
         )
     }
 
-    func testDivide() throws {
-        XCTAssertEqual(
-            Unit.meter.pow(2) / Unit.meter,
+    @Test func divide() {
+        #expect(
+            Unit.meter.pow(2) / Unit.meter ==
             Unit.meter
         )
 
         // Test that cancelling units give nil
-        XCTAssertEqual(
-            Unit.meter / Unit.meter,
+        #expect(
+            Unit.meter / Unit.meter ==
             .none
         )
     }
 
-    func testPow() throws {
-        XCTAssertEqual(
-            Unit.meter.pow(3),
+    @Test func pow() {
+        #expect(
+            Unit.meter.pow(3) ==
             Unit.meter * Unit.meter * Unit.meter
         )
 
         // Test dividing by powers works (order of operations is preserved)
-        XCTAssertEqual(
-            Unit.meter / Unit.second.pow(2),
+        #expect(
+            Unit.meter / Unit.second.pow(2) ==
             Unit.meter / Unit.second / Unit.second
         )
 
-        XCTAssertEqual(
-            Unit.meter / Unit.second.pow(2),
+        #expect(
+            Unit.meter / Unit.second.pow(2) ==
             Unit.meter / (Unit.second * Unit.second)
         )
 
         // Test negative powers is the same as dividing by powers
-        XCTAssertEqual(
-            Unit.meter * Unit.second.pow(-2),
+        #expect(
+            Unit.meter * Unit.second.pow(-2) ==
             Unit.meter / (Unit.second * Unit.second)
         )
     }
 
-    func testPercent() throws {
+    @Test func percent() {
         let value1 = 100.measured(in: .none)
-        
-        XCTAssertEqual(Percent.unit.symbol, "%")
 
-        XCTAssertEqual(1%, 1%)
-    
-        XCTAssertEqual(110.measured(in: .none), value1 + 10%)
-        XCTAssertEqual(90.measured(in: .none), value1 - 10%)
+        #expect(Percent.unit.symbol == "%")
 
-        XCTAssertEqual(10.measured(in: .none), value1 * 10%)
-        XCTAssertEqual(1_000.measured(in: .none), value1 / 10%)
+        #expect(1% == 1%)
+
+        #expect(110.measured(in: .none) == value1 + 10%)
+        #expect(90.measured(in: .none) == value1 - 10%)
+
+        #expect(10.measured(in: .none) == value1 * 10%)
+        #expect(1_000.measured(in: .none) == value1 / 10%)
     }
 
-    func testSymbol() throws {
-        XCTAssertEqual(
-            Unit.meter.symbol,
+    @Test func symbol() {
+        #expect(
+            Unit.meter.symbol ==
             "m"
         )
 
-        XCTAssertEqual(
-            (Unit.meter / Unit.second).symbol,
+        #expect(
+            (Unit.meter / Unit.second).symbol ==
             "m/s"
         )
 
-        XCTAssertEqual(
-            (Unit.meter * Unit.foot / Unit.second).symbol,
+        #expect(
+            (Unit.meter * Unit.foot / Unit.second).symbol ==
             "ft*m/s"
         )
 
-        XCTAssertEqual(
-            (Unit.meter * Unit.meter / Unit.second).symbol,
+        #expect(
+            (Unit.meter * Unit.meter / Unit.second).symbol ==
             "m^2/s"
         )
 
-        XCTAssertEqual(
-            (Unit.meter / Unit.second / Unit.foot).symbol,
+        #expect(
+            (Unit.meter / Unit.second / Unit.foot).symbol ==
             "m/ft/s"
         )
 
-        XCTAssertEqual(
-            (Unit.meter / (Unit.second * Unit.foot)).symbol,
+        #expect(
+            (Unit.meter / (Unit.second * Unit.foot)).symbol ==
             "m/ft/s"
         )
 
-        XCTAssertEqual(
-            (Unit.meter / Unit.second.pow(2)).symbol,
+        #expect(
+            (Unit.meter / Unit.second.pow(2)).symbol ==
             "m/s^2"
         )
 
-        XCTAssertEqual(
-            (Unit.none).symbol,
+        #expect(
+            Unit.none.symbol ==
             "none"
         )
     }
 
-    func testName() throws {
-        XCTAssertEqual(
-            Unit.meter.name,
+    @Test func name() {
+        #expect(
+            Unit.meter.name ==
             "meter"
         )
 
-        XCTAssertEqual(
-            (Unit.meter / Unit.second).name,
+        #expect(
+            (Unit.meter / Unit.second).name ==
             "meter / second"
         )
 
-        XCTAssertEqual(
-            (Unit.meter * Unit.foot / Unit.second).name,
+        #expect(
+            (Unit.meter * Unit.foot / Unit.second).name ==
             "foot * meter / second"
         )
 
-        XCTAssertEqual(
-            (Unit.meter * Unit.meter / Unit.second).name,
+        #expect(
+            (Unit.meter * Unit.meter / Unit.second).name ==
             "meter^2 / second"
         )
 
-        XCTAssertEqual(
-            (Unit.meter / Unit.second / Unit.foot).name,
+        #expect(
+            (Unit.meter / Unit.second / Unit.foot).name ==
             "meter / foot / second"
         )
 
-        XCTAssertEqual(
-            (Unit.meter / (Unit.second * Unit.foot)).name,
+        #expect(
+            (Unit.meter / (Unit.second * Unit.foot)).name ==
             "meter / foot / second"
         )
 
-        XCTAssertEqual(
-            (Unit.meter / Unit.second.pow(2)).name,
+        #expect(
+            (Unit.meter / Unit.second.pow(2)).name ==
             "meter / second^2"
         )
     }
 
-    func testDimension() throws {
-        XCTAssertEqual(
-            Unit.meter.dimension,
+    @Test func dimension() {
+        #expect(
+            Unit.meter.dimension ==
             [.length: 1]
         )
 
-        XCTAssertEqual(
-            (Unit.meter / Unit.second).dimension,
+        #expect(
+            (Unit.meter / Unit.second).dimension ==
             [.length: 1, .time: -1]
         )
 
-        XCTAssertEqual(
-            (Unit.meter * Unit.foot / Unit.second).dimension,
+        #expect(
+            (Unit.meter * Unit.foot / Unit.second).dimension ==
             [.length: 2, .time: -1]
         )
 
-        XCTAssertEqual(
-            (Unit.meter * Unit.meter / Unit.second).dimension,
+        #expect(
+            (Unit.meter * Unit.meter / Unit.second).dimension ==
             [.length: 2, .time: -1]
         )
 
-        XCTAssertEqual(
-            (Unit.meter / Unit.second / Unit.foot).dimension,
+        #expect(
+            (Unit.meter / Unit.second / Unit.foot).dimension ==
             [.time: -1]
         )
 
-        XCTAssertEqual(
-            (Unit.meter / (Unit.second * Unit.foot)).dimension,
+        #expect(
+            (Unit.meter / (Unit.second * Unit.foot)).dimension ==
             [.time: -1]
         )
 
-        XCTAssertEqual(
-            (Unit.meter / Unit.second.pow(2)).dimension,
+        #expect(
+            (Unit.meter / Unit.second.pow(2)).dimension ==
             [.length: 1, .time: -2]
         )
     }
 
-    func testEncode() throws {
+    @Test func encode() throws {
         let encoder = JSONEncoder()
         encoder.userInfo[Unit.registryUserInfoKey] = Registry.default
 
-        XCTAssertEqual(
-            try String(data: encoder.encode(Unit.meter / .second), encoding: .utf8),
+        #expect(
+            try String(data: encoder.encode(Unit.meter / .second), encoding: .utf8) ==
             "\"m\\/s\""
         )
     }
 
-    func testDecode() throws {
+    @Test func decode() throws {
         let decoder = JSONDecoder()
         decoder.userInfo[Unit.registryUserInfoKey] = Registry.default
 
-        XCTAssertEqual(
-            try decoder.decode(Unit.self, from: "\"m\\/s\"".data(using: .utf8)!),
+        #expect(
+            try decoder.decode(Unit.self, from: "\"m\\/s\"".data(using: .utf8)!) ==
             Unit.meter / .second
         )
     }
 
-    func testFromSymbol() throws {
-        XCTAssertEqual(
-            try Unit(fromSymbol: "m"),
+    @Test func fromSymbol() throws {
+        #expect(
+            try Unit(fromSymbol: "m") ==
             Unit.meter
         )
 
-        XCTAssertEqual(
-            try Unit(fromSymbol: "m*s"),
+        #expect(
+            try Unit(fromSymbol: "m*s") ==
             Unit.meter * .second
         )
 
-        XCTAssertEqual(
-            try Unit(fromSymbol: "m/s"),
+        #expect(
+            try Unit(fromSymbol: "m/s") ==
             Unit.meter / .second
         )
 
-        XCTAssertEqual(
-            try Unit(fromSymbol: "m^2"),
+        #expect(
+            try Unit(fromSymbol: "m^2") ==
             Unit.meter.pow(2)
         )
 
-        XCTAssertEqual(
-            try Unit(fromSymbol: "1/s"),
+        #expect(
+            try Unit(fromSymbol: "1/s") ==
             Unit.second.pow(-1)
         )
 
-        XCTAssertEqual(
-            try Unit(fromSymbol: "m*s/ft^2/N"),
+        #expect(
+            try Unit(fromSymbol: "m*s/ft^2/N") ==
             Unit.meter * .second / .foot.pow(2) / .newton
         )
 
-        XCTAssertThrowsError(
+        #expect(throws: (any Error).self) {
             try Unit(fromSymbol: "")
-        )
+        }
 
-        XCTAssertThrowsError(
+        #expect(throws: (any Error).self) {
             try Unit(fromSymbol: "notAUnit")
-        )
+        }
 
-        XCTAssertThrowsError(
+        #expect(throws: (any Error).self) {
             try Unit(fromSymbol: "m*")
-        )
+        }
 
-        XCTAssertThrowsError(
+        #expect(throws: (any Error).self) {
             try Unit(fromSymbol: "m/")
-        )
+        }
 
-        XCTAssertThrowsError(
+        #expect(throws: (any Error).self) {
             try Unit(fromSymbol: "m^")
-        )
+        }
 
-        XCTAssertThrowsError(
+        #expect(throws: (any Error).self) {
             try Unit(fromSymbol: "m*2")
-        )
+        }
 
-        XCTAssertThrowsError(
+        #expect(throws: (any Error).self) {
             try Unit(fromSymbol: "m/2")
-        )
+        }
     }
 
-    func testFromName() throws {
-        XCTAssertEqual(
-            try Unit(fromName: "meter"),
+    @Test func fromName() throws {
+        #expect(
+            try Unit(fromName: "meter") ==
             Unit.meter
         )
 
-        XCTAssertThrowsError(
+        #expect(throws: (any Error).self) {
             try Unit(fromSymbol: "notAUnit")
-        )
+        }
     }
 
-    func testLosslessStringConvertible() throws {
-        XCTAssertEqual(
-            Unit(Unit.meter.description),
+    @Test func losslessStringConvertible() {
+        #expect(
+            Unit(Unit.meter.description) ==
             Unit.meter
         )
 
-        XCTAssertEqual(
-            Unit((Unit.meter * .second).description),
+        #expect(
+            Unit((Unit.meter * .second).description) ==
             Unit.meter * .second
         )
 
-        XCTAssertEqual(
-            Unit(Unit.none.description),
+        #expect(
+            Unit(Unit.none.description) ==
             Unit.none
         )
 
-        XCTAssertNil(
-            Unit("notAUnit")
+        #expect(
+            Unit("notAUnit") == nil
         )
     }
 }
