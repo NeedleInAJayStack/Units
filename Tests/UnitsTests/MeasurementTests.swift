@@ -1,103 +1,103 @@
+import Testing
 @testable import Units
-import XCTest
 
-final class MeasurementTests: XCTestCase {
+@Suite struct MeasurementTests {
     let accuracy = 1e-12
 
-    func testEquals() throws {
-        XCTAssertEqual(
-            2.measured(in: .meter),
+    @Test func equals() {
+        #expect(
+            2.measured(in: .meter) ==
             2.measured(in: .meter)
         )
-        XCTAssertNotEqual(
-            2.measured(in: .meter),
+        #expect(
+            2.measured(in: .meter) !=
             3.measured(in: .meter)
         )
-        XCTAssertNotEqual(
-            2.measured(in: .meter),
+        #expect(
+            2.measured(in: .meter) !=
             2.measured(in: .foot)
         )
-        XCTAssertNotEqual(
-            2.measured(in: .meter),
+        #expect(
+            2.measured(in: .meter) !=
             2.measured(in: .second)
         )
-        XCTAssertNotEqual(
-            2.measured(in: .meter),
+        #expect(
+            2.measured(in: .meter) !=
             2
         )
     }
 
-    func testAdd() throws {
+    @Test func add() throws {
         let length1 = 5.measured(in: .meter)
         let length2 = 5.measured(in: .meter)
-        XCTAssertEqual(
+        expectEqual(
             try length1 + length2,
             10.measured(in: .meter),
             accuracy: accuracy
         )
 
         // Test that adding different units of the same dimension works
-        XCTAssertEqual(
-            try 5.measured(in: .meter) + 5.measured(in: .millimeter),
+        #expect(
+            try 5.measured(in: .meter) + 5.measured(in: .millimeter) ==
             5.005.measured(in: .meter)
         )
 
         // Test that adding different dimensions throws an error
-        XCTAssertThrowsError(
+        #expect(throws: (any Error).self) {
             try 5.measured(in: .meter) + 5.measured(in: .second)
-        )
-        XCTAssertThrowsError(
+        }
+        #expect(throws: (any Error).self) {
             try 5.measured(in: .meter) + 5
-        )
+        }
 
         var length3 = 3.measured(in: .meter)
         try length3 += length1
 
-        XCTAssertEqual(
+        expectEqual(
             length3,
             8.measured(in: .meter),
             accuracy: accuracy
         )
     }
 
-    func testSubtract() throws {
+    @Test func subtract() throws {
         let length1 = 5.measured(in: .meter)
         let length2 = 3.measured(in: .meter)
-        XCTAssertEqual(
+        expectEqual(
             try length1 - length2,
             2.measured(in: .meter),
             accuracy: accuracy
         )
 
         // Test that subtracting different units of the same dimension works
-        XCTAssertEqual(
-            try 5.measured(in: .meter) - 5.measured(in: .millimeter),
+        #expect(
+            try 5.measured(in: .meter) - 5.measured(in: .millimeter) ==
             4.995.measured(in: .meter)
         )
 
         // Test that subtracting different dimensions throws an error
-        XCTAssertThrowsError(
+        #expect(throws: (any Error).self) {
             try 5.measured(in: .meter) - 5.measured(in: .second)
-        )
-        XCTAssertThrowsError(
+        }
+        #expect(throws: (any Error).self) {
             try 5.measured(in: .meter) - 5
-        )
+        }
 
         var length3 = 8.measured(in: .meter)
         try length3 -= length1
 
-        XCTAssertEqual(
+        expectEqual(
             length3,
             3.measured(in: .meter),
             accuracy: accuracy
         )
     }
 
-    func testMultiply() throws {
+    @Test func multiply() throws {
         // Test the same unit
         let length1 = 5.measured(in: .meter)
         let length2 = 5.measured(in: .meter)
-        XCTAssertEqual(
+        expectEqual(
             length1 * length2,
             25.measured(in: .meter.pow(2)),
             accuracy: accuracy
@@ -106,7 +106,7 @@ final class MeasurementTests: XCTestCase {
         // Test mixed units
         let force = 2.measured(in: .newton)
         let time = 7.measured(in: .second)
-        XCTAssertEqual(
+        expectEqual(
             force * time,
             14.measured(in: .newton * .second),
             accuracy: accuracy
@@ -114,26 +114,26 @@ final class MeasurementTests: XCTestCase {
 
         // Test composite units
         let work = 2.measured(in: .newton * .meter)
-        let workUnit = try XCTUnwrap(work.unit)
-        XCTAssertEqual(
-            workUnit.dimension,
+        let workUnit = work.unit
+        #expect(
+            workUnit.dimension ==
             [.mass: 1, .length: 2, .time: -2]
         )
 
         // Test scalar multiplication
-        XCTAssertEqual(
+        expectEqual(
             6.measured(in: .meter) * 2,
             12.measured(in: .meter),
             accuracy: accuracy
         )
-        XCTAssertEqual(
+        expectEqual(
             6.measured(in: .meter) * 2.5,
             15.measured(in: .meter),
             accuracy: accuracy
         )
 
         // Test that cancelling units coerce to none
-        XCTAssertEqual(
+        expectEqual(
             6.measured(in: .meter.pow(-1)) * 3.measured(in: .meter),
             18,
             accuracy: accuracy
@@ -143,37 +143,37 @@ final class MeasurementTests: XCTestCase {
         var value = 2.measured(in: .meter)
         value *= length1
 
-        XCTAssertEqual(
+        expectEqual(
             value,
             10.measured(in: .meter.pow(2)),
             accuracy: accuracy
         )
     }
 
-    func testDivide() throws {
+    @Test func divide() {
         // Test the same unit
         let length = 8.measured(in: .meter)
         let time = 4.measured(in: .second)
-        XCTAssertEqual(
+        expectEqual(
             length / time,
             2.measured(in: .meter / .second),
             accuracy: accuracy
         )
 
         // Test scalar division
-        XCTAssertEqual(
+        expectEqual(
             6.measured(in: .meter) / 2,
             3.measured(in: .meter),
             accuracy: accuracy
         )
-        XCTAssertEqual(
+        expectEqual(
             6.measured(in: .meter) / 1.5,
             4.measured(in: .meter),
             accuracy: accuracy
         )
 
         // Test that cancelling units coerce to none
-        XCTAssertEqual(
+        expectEqual(
             6.measured(in: .meter) / 3.measured(in: .meter),
             2,
             accuracy: accuracy
@@ -183,186 +183,186 @@ final class MeasurementTests: XCTestCase {
         var value = 10.measured(in: .meter.pow(2))
         value /= 2.measured(in: .meter)
 
-        XCTAssertEqual(
+        expectEqual(
             value,
             5.measured(in: .meter),
             accuracy: accuracy
         )
     }
 
-    func testPow() throws {
-        XCTAssertEqual(
+    @Test func pow() {
+        expectEqual(
             2.measured(in: .meter).pow(2),
             4.measured(in: .meter.pow(2)),
             accuracy: accuracy
         )
-        XCTAssertEqual(
+        expectEqual(
             2.measured(in: .meter).pow(3),
             8.measured(in: .meter.pow(3)),
             accuracy: accuracy
         )
 
         // Test that unitless exponentiation is unitless
-        XCTAssertEqual(
+        expectEqual(
             3.measured(in: .none).pow(2),
             9.measured(in: .none),
             accuracy: accuracy
         )
     }
 
-    func testComplexArithmetic() throws {
-        XCTAssertEqual(
+    @Test func complexArithmetic() throws {
+        expectEqual(
             try 1.measured(in: .mile / .mile) * 1.measured(in: .mile) - 1.measured(in: .mile),
             0.measured(in: .mile),
             accuracy: accuracy
         )
 
-        XCTAssertEqual(
+        expectEqual(
             try 0.measured(in: .mile) / 1.measured(in: .mile) + 1,
             1,
             accuracy: accuracy
         )
 
-        XCTAssertEqual(
+        expectEqual(
             try 0.measured(in: .none) + 0 + (1.measured(in: .mile) / 1.measured(in: .mile)),
             1,
             accuracy: accuracy
         )
     }
 
-    func testIsDimensionallyEquivalent() throws {
-        XCTAssertTrue(
+    @Test func isDimensionallyEquivalent() {
+        #expect(
             2.measured(in: .meter).isDimensionallyEquivalent(
                 to: 2.measured(in: .meter)
             )
         )
-        XCTAssertTrue(
+        #expect(
             2.measured(in: .meter).isDimensionallyEquivalent(
                 to: 4.measured(in: .meter)
             )
         )
-        XCTAssertTrue(
+        #expect(
             2.measured(in: .newton).isDimensionallyEquivalent(
                 to: 4.measured(in: .kilogram * .meter / .second.pow(2))
             )
         )
 
         // Test none comparisons
-        XCTAssertTrue(
+        #expect(
             2.measured(in: .none).isDimensionallyEquivalent(
                 to: 4
             )
         )
-        XCTAssertFalse(
-            2.measured(in: .meter).isDimensionallyEquivalent(
+        #expect(
+            !2.measured(in: .meter).isDimensionallyEquivalent(
                 to: 4
             )
         )
-        XCTAssertFalse(
-            2.measured(in: .none).isDimensionallyEquivalent(
+        #expect(
+            !2.measured(in: .none).isDimensionallyEquivalent(
                 to: 4.measured(in: .meter)
             )
         )
     }
 
-    func testConvert() throws {
+    @Test func convert() throws {
         // Test defined unit conversion
-        XCTAssertEqual(
+        expectEqual(
             try 1.measured(in: .kilometer).convert(to: .meter),
             1000.measured(in: .meter),
             accuracy: accuracy
         )
-        XCTAssertEqual(
+        expectEqual(
             try 1.measured(in: .kilowatt).convert(to: .horsepower),
             1.3410220895950278.measured(in: .horsepower),
             accuracy: accuracy
         )
-        XCTAssertEqual(
+        expectEqual(
             try 1.measured(in: .none).convert(to: .none),
             1,
             accuracy: accuracy
         )
 
         // Test incompatible defined units error
-        XCTAssertThrowsError(
+        #expect(throws: (any Error).self) {
             try 1.measured(in: .kilowatt).convert(to: .meter)
-        )
-        XCTAssertThrowsError(
+        }
+        #expect(throws: (any Error).self) {
             try 1.measured(in: .none).convert(to: .meter)
-        )
+        }
 
         // Test composite unit conversion
-        XCTAssertEqual(
+        expectEqual(
             try 1.measured(in: .kilometer.pow(2)).convert(to: .meter.pow(2)),
             1_000_000.measured(in: .meter.pow(2)),
             accuracy: accuracy
         )
-        XCTAssertEqual(
+        expectEqual(
             try 1.measured(in: .meter.pow(2)).convert(to: .kilometer.pow(2)),
             0.000001.measured(in: .kilometer.pow(2)),
             accuracy: accuracy
         )
-        XCTAssertEqual(
+        expectEqual(
             try 1.measured(in: .meter / .second).convert(to: .foot / .minute),
             196.85039370078738.measured(in: .foot / .minute),
             accuracy: accuracy
         )
-        XCTAssertEqual(
+        expectEqual(
             try 1.measured(in: .meter / .second.pow(2)).convert(to: .foot / .minute.pow(2)),
             11811.023622047243.measured(in: .foot / .minute.pow(2)),
             accuracy: accuracy
         )
 
         // Test mixed unit conversion
-        XCTAssertEqual(
+        expectEqual(
             try 1.measured(in: .newton).convert(to: .foot * .pound / .minute.pow(2)),
             26038.849864355616.measured(in: .foot * .pound / .minute.pow(2)),
             accuracy: accuracy
         )
 
         // Test incompatible composite units error
-        XCTAssertThrowsError(
+        #expect(throws: (any Error).self) {
             try 1.measured(in: .meter / .second.pow(2)).convert(to: .foot / .minute)
-        )
+        }
 
         // Test conversion with constant
-        XCTAssertEqual(
+        expectEqual(
             try 25.measured(in: .celsius).convert(to: .kelvin),
             298.15.measured(in: .kelvin),
             accuracy: accuracy
         )
-        XCTAssertEqual(
+        expectEqual(
             try 0.measured(in: .celsius).convert(to: .fahrenheit),
             31.999999999999986.measured(in: .fahrenheit),
             accuracy: accuracy
         )
-        XCTAssertEqual(
+        expectEqual(
             try 32.measured(in: .fahrenheit).convert(to: .celsius),
             0.measured(in: .celsius),
             accuracy: accuracy
         )
 
         // Test composite unit with constant cannot be converted
-        XCTAssertThrowsError(
+        #expect(throws: (any Error).self) {
             try 25.measured(in: .meter * .celsius)
                 .convert(to: .meter * .fahrenheit)
-        )
+        }
     }
 
-    func testNumericExtensions() throws {
-        XCTAssertEqual(
+    @Test func numericExtensions() {
+        expectEqual(
             2.0.measured(in: .meter),
             2.measured(in: .meter),
             accuracy: accuracy
         )
-        XCTAssertEqual(
+        expectEqual(
             2.measured(in: .meter),
             2.measured(in: .meter),
             accuracy: accuracy
         )
     }
 
-    func testRegistryAddUnits() throws {
+    @Test func registryAddUnits() throws {
         let registryBuilder = RegistryBuilder()
         var registry = try registryBuilder.addUnit(
             name: "centifoot",
@@ -373,14 +373,14 @@ final class MeasurementTests: XCTestCase {
         let centifoot = try Unit(fromSymbol: "cft", registry: registry)
 
         // Test conversion from custom unit
-        XCTAssertEqual(
+        expectEqual(
             try 100.measured(in: centifoot).convert(to: .foot),
             1.measured(in: .foot),
             accuracy: accuracy
         )
 
         // Test conversion to custom unit
-        XCTAssertEqual(
+        expectEqual(
             try 1.measured(in: .foot).convert(to: centifoot),
             100.measured(in: centifoot),
             accuracy: accuracy
@@ -395,67 +395,67 @@ final class MeasurementTests: XCTestCase {
         let centiinch = try Unit(fromSymbol: "cin", registry: registry)
 
         // Test conversion from a custom unit to a different custom unit
-        XCTAssertEqual(
+        expectEqual(
             try 12.measured(in: centiinch).convert(to: centifoot),
             1.measured(in: centifoot),
             accuracy: accuracy
         )
 
         // Test that definitions with bad characters are rejected
-        XCTAssertThrowsError(
+        #expect(throws: (any Error).self) {
             try registryBuilder.addUnit(
                 name: "no name",
                 symbol: "",
                 dimension: [.amount: 1],
                 coefficient: 1
             )
-        )
-        XCTAssertThrowsError(
+        }
+        #expect(throws: (any Error).self) {
             try registryBuilder.addUnit(
                 name: "unit with space",
                 symbol: "unit with space",
                 dimension: [.amount: 1],
                 coefficient: 1
             )
-        )
-        XCTAssertThrowsError(
+        }
+        #expect(throws: (any Error).self) {
             try registryBuilder.addUnit(
                 name: "slash",
                 symbol: "/",
                 dimension: [.amount: 1],
                 coefficient: 1
             )
-        )
-        XCTAssertThrowsError(
+        }
+        #expect(throws: (any Error).self) {
             try registryBuilder.addUnit(
                 name: "star",
                 symbol: "*",
                 dimension: [.amount: 1],
                 coefficient: 1
             )
-        )
-        XCTAssertThrowsError(
+        }
+        #expect(throws: (any Error).self) {
             try registryBuilder.addUnit(
                 name: "carrot",
                 symbol: "^",
                 dimension: [.amount: 1],
                 coefficient: 1
             )
-        )
+        }
     }
 
-    func testCompositeUnitDefine() throws {
+    @Test func compositeUnitDefine() throws {
         let ampereHour = Unit.ampere * .hour
 
         // Test conversion from custom unit
-        XCTAssertEqual(
+        expectEqual(
             try 1.measured(in: ampereHour).convert(to: .coulomb),
             3600.measured(in: .coulomb),
             accuracy: accuracy
         )
 
         // Test conversion to custom unit
-        XCTAssertEqual(
+        expectEqual(
             try 3600.measured(in: .coulomb).convert(to: ampereHour),
             1.measured(in: ampereHour),
             accuracy: accuracy
@@ -465,21 +465,21 @@ final class MeasurementTests: XCTestCase {
         let joulePerTesla = Unit.joule / .tesla
 
         // Test complex conversion from custom unit
-        XCTAssertEqual(
+        expectEqual(
             try 1.measured(in: ampereSquareMeters).convert(to: joulePerTesla),
             1.measured(in: joulePerTesla),
             accuracy: accuracy
         )
 
         // Test complex conversion to custom unit
-        XCTAssertEqual(
+        expectEqual(
             try 1.measured(in: joulePerTesla).convert(to: ampereSquareMeters),
             1.measured(in: ampereSquareMeters),
             accuracy: accuracy
         )
     }
 
-    func testUnitRegister() throws {
+    @Test func unitRegister() throws {
         let registryBuilder = RegistryBuilder()
 
         try registryBuilder.addUnit(
@@ -491,72 +491,70 @@ final class MeasurementTests: XCTestCase {
         let registry = registryBuilder.registry()
 
         // Test referencing string before running the extension
-        XCTAssertEqual(
+        expectEqual(
             try 25.measured(in: Unit(fromSymbol: "cin", registry: registry)).convert(to: .inch),
             0.25.measured(in: .inch),
             accuracy: accuracy
         )
 
-        let centiinch = try XCTUnwrap(
-            Unit(fromName: "centiinch", registry: registry)
-        )
+        let centiinch = try Unit(fromName: "centiinch", registry: registry)
 
         // Test typical usage
-        XCTAssertEqual(
+        expectEqual(
             try 25.measured(in: centiinch).convert(to: .inch),
             0.25.measured(in: .inch),
             accuracy: accuracy
         )
         // Try using twice to verify that multiple access doesn't error
-        XCTAssertEqual(
+        expectEqual(
             try 100.measured(in: centiinch).convert(to: .inch),
             1.measured(in: .inch),
             accuracy: accuracy
         )
     }
 
-    func testCustomStringConvertible() throws {
-        XCTAssertEqual(
-            5.measured(in: .meter).description,
+    @Test func customStringConvertible() {
+        #expect(
+            5.measured(in: .meter).description ==
             "5.0 m"
         )
 
-        XCTAssertEqual(
-            5.measured(in: .meter / .second).description,
+        #expect(
+            5.measured(in: .meter / .second).description ==
             "5.0 m/s"
         )
     }
 
-    func testLosslessStringConvertible() throws {
+    @Test func losslessStringConvertible() throws {
         let length = 5.measured(in: .meter)
-        XCTAssertEqual(
-            Measurement(length.description),
+        #expect(
+            Measurement(length.description) ==
             length
         )
 
         let velocity = 5.measured(in: .meter / .second)
-        XCTAssertEqual(
-            Measurement(velocity.description),
+        #expect(
+            Measurement(velocity.description) ==
             velocity
         )
 
         let scalar = 5.measured(in: .none)
-        XCTAssertEqual(
-            Measurement(scalar.description),
+        #expect(
+            Measurement(scalar.description) ==
             scalar
         )
 
-        XCTAssertNil(
-            Measurement("5 notAUnit")
+        #expect(
+            Measurement("5 notAUnit") == nil
         )
 
-        XCTAssertEqual(
-            try XCTUnwrap(Measurement("5 m/m")),
+        #expect(
+            try #require(Measurement("5 m/m")) ==
             5
         )
     }
 
-    func testCustomUnitSystemExample() throws {
+    @Test func customUnitSystemExample() throws {
         let registryBuilder = RegistryBuilder()
         try registryBuilder.addUnit(
             name: "apple",
@@ -576,7 +574,7 @@ final class MeasurementTests: XCTestCase {
         let carton = try Unit(fromSymbol: "carton", registry: registry)
 
         let harvest = 288.measured(in: apple)
-        XCTAssertEqual(
+        expectEqual(
             try harvest.convert(to: carton),
             6.measured(in: carton),
             accuracy: accuracy
@@ -594,7 +592,7 @@ final class MeasurementTests: XCTestCase {
         let personPickRate = 600.measured(in: apple / .day / person)
         let workforce = 4.measured(in: person)
         let weeklyCartons = try (workforce * personPickRate).convert(to: carton / .week)
-        XCTAssertEqual(
+        expectEqual(
             weeklyCartons,
             350.measured(in: carton / .week),
             accuracy: accuracy

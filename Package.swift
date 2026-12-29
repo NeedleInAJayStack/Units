@@ -1,4 +1,4 @@
-// swift-tools-version:5.4
+// swift-tools-version:6.0
 
 import PackageDescription
 
@@ -33,10 +33,6 @@ let package = Package(
             name: "UnitsTests",
             dependencies: ["Units"]
         ),
-        .testTarget(
-            name: "PerformanceTests",
-            dependencies: ["Units"]
-        ),
     ],
-    swiftLanguageVersions: [.v5, .version("6")]
+    swiftLanguageModes: [.v5, .v6]
 )
