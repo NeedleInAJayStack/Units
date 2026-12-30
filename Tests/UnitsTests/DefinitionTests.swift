@@ -312,7 +312,7 @@ import Units
         #expect(try Measurement("1bu") == 0.035239070167.measured(in: .meter * .meter * .meter).convert(to: .bushel))
 
         #expect(try Measurement("1ifl_oz") == 28.4130625e-6.measured(in: .meter * .meter * .meter).convert(to: .imperialFluidOunce))
-        #expect(try Measurement("1icup") == 197.15686375e-6.measured(in: .meter * .meter * .meter).convert(to: .imperialCup))
+        #expect(try Measurement("1icup") == 284.130625e-6.measured(in: .meter * .meter * .meter).convert(to: .imperialCup))
         #expect(try Measurement("1ipt") == 568.26125e-6.measured(in: .meter * .meter * .meter).convert(to: .imperialPint))
         #expect(try Measurement("1iqt") == 1.1365225e-3.measured(in: .meter * .meter * .meter).convert(to: .imperialQuart))
         #expect(try Measurement("1igal") == 0.00454609.measured(in: .meter * .meter * .meter).convert(to: .imperialGallon))
